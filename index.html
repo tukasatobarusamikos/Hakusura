@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v4.9</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.0</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v4.9</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.0</span></div>
   </div>
 
   <div id="main">
@@ -1093,7 +1093,7 @@ function killMob(){
     if(m.boss){
       const ab=makeItem(S.floor,4); ab.r=4; ab.score=computeScore(ab); dropItem(ab);
       log('深淵の報酬： '+RARITY[4].n+'「'+ab.name+'」が落ちてきた！','legend');
-    }else if(Math.random()<0.01){
+    }else if(Math.random()<0.02){
       const ab=makeItem(S.floor,4); ab.r=4; ab.score=computeScore(ab); dropItem(ab);
       log('奇跡的！ '+RARITY[4].n+'「'+ab.name+'」を入手！','legend');
     }
