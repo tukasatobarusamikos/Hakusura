@@ -129,7 +129,7 @@ body{
 @keyframes bossPulse{0%,100%{box-shadow:0 0 10px rgba(224,90,90,.35),0 3px 8px rgba(0,0,0,.6)}50%{box-shadow:0 0 22px rgba(224,90,90,.7),0 3px 8px rgba(0,0,0,.6)}}
 #bossTimer{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(340px,70%);display:none}
 #bossTimer .btLabel{font-family:var(--font-pixel);text-align:center;font-size:12px;color:var(--blood);letter-spacing:.3em;margin-bottom:4px;text-shadow:0 1px 3px #000}
-#bossTimer .btTrack{height:8px;background:#000;border:1px solid var(--line2)}
+#bossTimer .btTrack{height:8px;background:#000;border:1px solid var(--line2);overflow:hidden}
 #bossTimer .btFill{height:100%;background:linear-gradient(90deg,var(--blood),#ff7a4d);width:100%}
 
 /* battle controls */
@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.1</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.2</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.1</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.2</span></div>
   </div>
 
   <div id="main">
@@ -2738,7 +2738,7 @@ const rn=REG(S.region).name;
   els.pot.textContent='薬 ×'+S.potions;
   els.pot.disabled=S.potions<=0;
   // boss
-  if(mob&&(mob.boss||mob.M.lucky)) els.bossFill.style.width=(bossT/((mob.M.lucky?LUCKY_TIME:BOSS_TIME)||30)*100)+'%';
+  if(mob&&(mob.boss||mob.M.lucky)) els.bossFill.style.width=Math.min(100,bossT/((mob.M.lucky?LUCKY_TIME:(S.region>=6?BOSS_TIME*10:BOSS_TIME))||30)*100)+'%';
   // rebirth tab live
   { const sh=document.querySelector('#tabs button[data-tab="shop"]'), rh=document.querySelector('#tabs button[data-tab="rebirth"]');
     if(sh) sh.textContent=S.shopUnlocked?'商店':'商店🔒';
