@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.0</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.1</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.0</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.1</span></div>
   </div>
 
   <div id="main">
@@ -502,7 +502,7 @@ function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,
 
 /* ================= state ================= */
 const SAVE_KEY='idleHackslash_v1';
-const KILL_NEED=10, BOSS_TIME=30, LUCKY_TIME=30, OFFLINE_CAP=8*3600, OFFLINE_EFF=0.6, BAG_MAX=30;
+const KILL_NEED=10, BOSS_TIME=30, LUCKY_TIME=30, OFFLINE_CAP=8*3600, OFFLINE_EFF=0.6, BAG_BASE=30, BAG_MAX=100, BAG_STEP=5;
 /* ---- elements ---- */
 const ELS={
   fire: {n:'炎',c:'#ff7a2e'},
@@ -530,7 +530,7 @@ const DEF=()=>({
   level:1, xp:0,
   up:{atk:0,spd:0,crit:0,critd:0,goldup:0,luck:0,def:0,vit:0,mastery:0},
   equip:{weapon:null,armor:null,ring:null,amulet:null},
-  bag:[], autoEquip:false, autoEquipUnlocked:false, itemsFound:0, autoSkill:false,
+  bag:[], autoEquip:false, autoEquipUnlocked:false, itemsFound:0, bagCap:0, autoSkill:false,
   potions:0, sp:0, sk:{}, autoBoss:false, potionAutoUnlocked:false, potionAuto:false,
   bestDmg:0, totalKills:0, totalGold:0, playSec:0, gps:0,
   skillCd:0, muted:false, bgmAsk:false, lastSeen:Date.now(),
@@ -561,7 +561,7 @@ function load(){
     S.shopRerollN=(typeof d.shopRerollN==='number'&&isFinite(d.shopRerollN)&&d.shopRerollN>0)?Math.floor(d.shopRerollN):0;
     S.shopRotateT=(typeof d.shopRotateT==='number'&&isFinite(d.shopRotateT))?d.shopRotateT:0;
     S.shopStockArr=Array.isArray(d.shopStockArr)?d.shopStockArr.slice():null;
-    S.bgmAsk=!!d.bgmAsk; S.potions=d.potions||0; S.sp=d.sp||0; S.charId=d.charId||0; S.potionAutoUnlocked=!!d.potionAutoUnlocked; S.potionAuto=!!d.potionAuto; S.upResetN=d.upResetN||0; S.mastery=d.mastery||0; S.totalMastery=d.totalMastery||0; S.bossMasteryDone=d.bossMasteryDone||{}; S.dex=d.dex||{}; S.shopUnlocked=!!d.shopUnlocked; S.rebirthUnlocked=!!d.rebirthUnlocked;
+    S.bgmAsk=!!d.bgmAsk; S.potions=d.potions||0; S.bagCap=d.bagCap||0; S.sp=d.sp||0; S.charId=d.charId||0; S.potionAutoUnlocked=!!d.potionAutoUnlocked; S.potionAuto=!!d.potionAuto; S.upResetN=d.upResetN||0; S.mastery=d.mastery||0; S.totalMastery=d.totalMastery||0; S.bossMasteryDone=d.bossMasteryDone||{}; S.dex=d.dex||{}; S.shopUnlocked=!!d.shopUnlocked; S.rebirthUnlocked=!!d.rebirthUnlocked;
     S.region=d.region||1; S.deepestRegion=d.deepestRegion||S.region;
     // 旧セーブ移行: ステージ5のボス倒済みなら深淵の扉(6)を自動解放
     if(d.bossCleared&&d.bossCleared['5']&&S.deepestRegion<6) S.deepestRegion=6;
@@ -732,7 +732,7 @@ function dropItem(forced){
       log(R.n+'「'+it.name+'」を自動売却 +'+fmt(it.value)+'G', it.r>=3?'legend':'gold');
     }
   }else{
-    if(S.bag.length>=BAG_MAX){
+    if(S.bag.length>=bagMax()){
       sellValue(it);
       if(it.r>=1) log('荷物が一杯だ… '+R.n+'「'+it.name+'」を売却 +'+fmt(it.value)+'G','gold');
     }else{
@@ -742,6 +742,8 @@ function dropItem(forced){
   }
   dirty.equip=true;
 }
+function bagMax(){ return Math.min(BAG_MAX,BAG_BASE+(S.bagCap||0)*BAG_STEP); }
+function bagUpCost(){ return Math.ceil(500*Math.pow(1.5,(S.bagCap||0)+1)); }
 function sellValue(it){ S.gold+=it.value; S.totalGold+=it.value; gainGps(it.value); }
 /* ---- shop: rotating random equipment stock ---- */
 let shopStock=[], shopT=0;
@@ -769,7 +771,7 @@ function shopRefresh(keepChain){
 function shopBuy(i){
   const it=shopStock[i];
   if(!it||S.gold<it.price) return;
-  if(S.bag.length>=BAG_MAX){ log('バックログが満杯だ','warn'); return; }
+  if(S.bag.length>=bagMax()){ log('バックログが満杯だ（装備タブから拡張できる）','warn'); return; }
   S.gold-=it.price;
   S.bag.push(it); S.itemsFound++; markDex(it);
   shopStock[i]=null;
@@ -2311,10 +2313,24 @@ function renderShop(){
   const st=document.getElementById('shopTimer');
   if(st) st.textContent=Math.max(0,Math.ceil((shopT-Date.now())/60000));
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#bagUpBtn');
+  if(!b||b.disabled) return;
+  const cost=bagUpCost();
+  if(S.gold<cost){ log('ゴールドが足りない（'+fmt(cost)+'G 必要）','warn'); return; }
+  S.gold-=cost; S.bagCap=(S.bagCap||0)+1;
+  log('バックログを拡張した（枠 '+bagMax()+' / -'+fmt(cost)+'G）','gold');
+  sfx.coin(); renderTab(); hud(); save();
+});
 function renderTab(){
   refsUp.length=0;
   if(curTab==='equip'){
-    let h=(S.potionAutoUnlocked
+    let h='';
+    { const cur=bagMax(), maxed=cur>=BAG_MAX;
+      h='<div class="noteBox" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>バックログ <b id="bagCapLbl">'+S.bag.length+' / '+cur+'</b></span>'
+        +'<button id="bagUpBtn" type="button" '+(maxed?'disabled':'')+' style="padding:7px 11px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;font-size:12px;color:'+(maxed?'var(--ink-faint)':'var(--gold)')+'">'+(maxed?'最大（'+BAG_MAX+'枠）まで拡張済み':'📦 枠を +'+BAG_STEP+'（'+fmt(bagUpCost())+' G）')+'</button></div>';
+    }
+    h+=(S.potionAutoUnlocked
       ?'<div class="tglRow"><span>回復薬の自動使用</span>'
         +'<button id="potTgl" class="tgl'+(S.potionAuto?' on':'')+'" type="button">'+(S.potionAuto?'自動 ON':'自動 OFF')+'</button></div>'
       :'');
@@ -2329,7 +2345,7 @@ function renderTab(){
     if(S.autoEquip){
       h+='<div class="noteBox">自動装備中： 戦闘力が高い物だけ自動で装備し、余りは即売却される。</div>';
     }else{
-      h+='<div class="bagHead"><span class="secTitle" style="margin:0">バックログ '+S.bag.length+' / '+BAG_MAX+'</span>'
+      h+='<div class="bagHead"><span class="secTitle" style="margin:0">バックログ '+S.bag.length+' / '+bagMax()+'</span>'
         +'<span class="sortSel"><button data-s="score" class="'+(bagSort==='score'?'on':'')+'" type="button">戦力順</button><button data-s="new" class="'+(bagSort==='new'?'on':'')+'" type="button">入手順</button></span>'
         +'<span class="sortSel filtSel"><button data-f="all" class="'+(bagFilter==='all'?'on':'')+'" type="button">全て</button><button data-f="locked" class="'+(bagFilter==='locked'?'on':'')+'" type="button">🔒のみ</button><button data-f="free" class="'+(bagFilter==='free'?'on':'')+'" type="button">🔒以外</button></span></div>';
       h+='<button id="bestBtn" class="bestBtn" type="button">最適装備に一括変更</button>';
@@ -2528,7 +2544,7 @@ function renderTab(){
       +rec('最大ダメージ',fmt(S.bestDmg||0))
       +rec('プレイ時間',fmtTime(S.playSec))
       +rec('獲得装備数',fmt(S.itemsFound)+' 点')
-      +rec('バックログ',S.bag.length+' / '+BAG_MAX)
+      +rec('バックログ',S.bag.length+' / '+bagMax())
       +rec('攻略ステージ',S.deepestRegion+' / 6')
       +'</div>'
       +(function(){
@@ -2743,7 +2759,7 @@ const rn=REG(S.region).name;
       cells[4].textContent=fmt(S.bestDmg||0);
       cells[5].textContent=fmtTime(S.playSec);
       cells[6].textContent=fmt(S.itemsFound)+' 点';
-      cells[7].textContent=S.bag.length+' / '+BAG_MAX;
+      cells[7].textContent=S.bag.length+' / '+bagMax();
       if(cells.length>=9) cells[8].textContent=S.deepestRegion+' / 6';
     }
   }
