@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.3</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.4</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.3</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.4</span></div>
   </div>
 
   <div id="main">
@@ -502,7 +502,7 @@ function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,
 
 /* ================= state ================= */
 const SAVE_KEY='idleHackslash_v1';
-const KILL_NEED=10, BOSS_TIME=30, LUCKY_TIME=30, OFFLINE_CAP=8*3600, OFFLINE_EFF=0.6, BAG_BASE=30, BAG_MAX=100, BAG_STEP=5, OFF_ITEM_MAX=5, OFF_POT_MAX=3;
+const KILL_NEED=10, BOSS_TIME=30, LUCKY_TIME=30, OFFLINE_CAP=8*3600, OFFLINE_EFF=0.6, BAG_BASE=30, BAG_MAX=100, BAG_STEP=5, OFF_ITEM_MAX=20, OFF_POT_MAX=3;
 /* ---- elements ---- */
 const ELS={
   fire: {n:'炎',c:'#ff7a2e'},
@@ -2976,7 +2976,7 @@ if(prev){
     const gPk=Math.max(1,Math.ceil(1*Math.pow(1.18,S.floor-1)*goldM()/8));
     const gGain=Math.max(1,Math.floor(kills*gPk*OFFLINE_EFF));
     S.gold+=gGain; S.totalGold+=gGain; gainGps(gGain);
-    const nItems=Math.min(OFF_ITEM_MAX,Math.max(0,Math.floor(kills/120)));
+    const nItems=Math.min(OFF_ITEM_MAX,Math.max(0,Math.floor(kills/30)));
     const offItems=[];
     for(let i=0;i<nItems&&S.bag.length<bagMax();i++){
       const it=makeItem(S.floor);
