@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.5</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.6</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.5</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.6</span></div>
   </div>
 
   <div id="main">
@@ -1428,7 +1428,7 @@ const MAIN_TIERS=[
 ];
 const MAIN_MAX=10;
 function mainTier(){ return MAIN_TIERS[(S.sk.goushin||1)-1]||MAIN_TIERS[0]; }
-function mainCost(lv){ return lv===0?3:Math.ceil(4*Math.pow(1.45,lv-1)); }  // 3,4,6,9,13,19,27,40,58,84
+function mainCost(lv){ return lv===0?3:Math.ceil(4*Math.pow(1.35,lv-1)); }  // 3,4,6,8,10,14,18,25,33,45 (v5.5で緩和)
 function skillCdMax(){ const lv=S.sk.goushin||0; return 15*Math.pow(0.94,lv); } // 必殺技Lvでゲージ回復加速(15秒→最大7.5秒)
 function mainDesc(lv){
   if(lv>=MAIN_MAX) return '<b style="color:var(--gold)">'+MAIN_TIERS[MAIN_MAX-1].n+'</b>： '+MAIN_TIERS[MAIN_MAX-1].d+'（最大段階）';
