@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.7</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.8</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.7</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v5.8</span></div>
   </div>
 
   <div id="main">
@@ -2980,7 +2980,9 @@ if(prev){
     const offItems=[];
     for(let i=0;i<nItems&&S.bag.length<bagMax();i++){
       const it=makeItem(S.floor);
-      if(it.r>=4){ continue; } // 深淵はオフライン対象外
+      if(it.r>=4){ // 深淵: ステージ6放置中のオフラインなら雑魚2%相当で発生
+        if(S.region>=6&&Math.random()>=0.02) continue;
+      }
       S.bag.push(it); markDex(it); S.itemsFound++; offItems.push(it);
     }
     const potGain=Math.min(OFF_POT_MAX,Math.floor(elapsed/9600)); // 約2.7時間に1個、最大3
