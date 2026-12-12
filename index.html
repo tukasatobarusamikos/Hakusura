@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v5.9</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.0</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v5.9</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.0</span></div>
   </div>
 
   <div id="main">
@@ -1115,8 +1115,13 @@ function killMob(){
   }else{
     S.kills++;
     if(S.kills>=KILL_NEED){
-      if(regFloor(S.floor)<10){ S.floor++; S.kills=0; log('F'+S.floor+' へ進んだ','sys'); }
-      else if(!bossChallengeActive){ bossChallengeActive=true; startBossEncounter(); }
+      if(regFloor(S.floor)<10){
+        S.kills=0; S.floor++; S.runFloor=Math.max(S.runFloor,S.floor); S.bestFloor=Math.max(S.bestFloor,S.floor);
+        S.deepFloor[S.region]=Math.max(S.deepFloor[S.region]||1,regFloor(S.floor));
+        log('F'+S.floor+' へ進んだ','sys');
+      }else{
+        S.kills=0;
+      }
     }
   }
   fx.push({k:'t',str:'+'+g+'G',col:'#ffd166',x:0.72,y:0.38,v:0.06,life:1});
@@ -2709,7 +2714,7 @@ const rn=REG(S.region).name;
       const o=document.createElement('option'); o.value=i; o.textContent='ステージ'+i+' '+REG(i).name; if(i===S.region) o.selected=true; rSel.appendChild(o);
     }
   }
-  const fmax=Math.min(10,Math.max(1,(S.deepFloor&&S.deepFloor[S.region])||1));
+  const fmax=Math.min(10,Math.max(1,rf,(S.deepFloor&&S.deepFloor[S.region])||1));
   if(fSel&&fSel.dataset.v!==rf+'/'+fmax){
     fSel.dataset.v=rf+'/'+fmax; fSel.innerHTML='';
     for(let i=1;i<=fmax;i++){ const o=document.createElement('option'); o.value=i; o.textContent=i+'F'+(i===fmax&&fmax<10?' 🔒':i===10?' 👑':''); if(i===rf) o.selected=true; fSel.appendChild(o); }
