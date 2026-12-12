@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.0</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.1</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v6.0</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.1</span></div>
   </div>
 
   <div id="main">
@@ -1051,7 +1051,7 @@ function spawnMob(){
   }else if(M.lucky){
     bossT=LUCKY_TIME; $('#bossTimer').style.display='block';
     const bl=document.querySelector('#bossTimer .btLabel'); if(bl) bl.textContent='魔人';
-    const hint=m.key==='luckyEq'?'攻撃が凄まじい！倒れても逃してくれる…？':(m.key==='luckyGd'?'鉄壁の防御！ 通常攻撃はほぼ通らない！':'必殺技以外を受け付けない！');
+    const hint=mob.key==='luckyEq'?'攻撃が凄まじい！倒れても逃してくれる…？':(mob.key==='luckyGd'?'鉄壁の防御！ 通常攻撃はほぼ通らない！':'必殺技以外を受け付けない！');
     log('✦ まぶしい光と共に '+M.name+' が現れた！ '+hint,'legend'); sfx.level(); ringFx(0.72,0.62,'#ffd166');
     for(let i=0;i<10;i++) fx.push({k:'p',x:0.72+rand(-0.06,0.06),y:0.5+rand(-0.08,0.08),vx:rand(-0.1,0.1),vy:rand(-0.25,-0.05),c:'#ffe98a',life:1});
   }
@@ -1111,7 +1111,23 @@ function killMob(){
     else { log('再戦のため、特典（転生の魂・熟練度ボーナス）はない。','sys'); }
     S.kills=0; S.bossCleared[S.region]=true; bossChallengeActive=false; bossT=0; bossBgmStop(); fieldBgmStart(); S.runFloor=Math.max(S.runFloor,S.floor); S.bestFloor=Math.max(S.bestFloor,S.floor);
     $('#bossTimer').style.display='none';
-    if(S.region===S.deepestRegion&&S.deepestRegion<6){ S.deepestRegion++; log('更深淵の扉が開いた！','legend'); }
+    if(S.region===S.deepestRegion&&S.deepestRegion<6){
+      S.deepestRegion++;
+      const nxt=S.deepestRegion;
+      log('ステージ'+S.region+'「'+REG(S.region).name+'」を制圧！ 「'+REG(nxt).name+'」が解放された！','legend');
+      modal('ステージ制圧！',
+        'ステージ'+S.region+'「'+REG(S.region).name+'」のボスを倒した！\n\n新しいステージが解放されました：\n<b style="color:var(--gold);font-size:16px">ステージ'+nxt+'「'+REG(nxt).name+'」</b>\n\n次のステージへ進みますか？',
+        'ステージ'+nxt+'へ進む',()=>{ gotoRegion(nxt); showSkToast('ステージ'+nxt+'「'+REG(nxt).name+'」へ移動！'); },
+        'このステージに残る');
+    }else{
+      const rg=REG(S.region);
+      modal('勝利！',
+        'ステージ'+S.region+'「'+rg.name+'」のボス『'+m.M.name+'』を倒した！\n\n（再戦のため新しいステージ解放はありません）',
+        'このステージに残る');
+      log('ステージ'+S.region+'のボスを再撃破！','gold');
+    }
+    if(hero&&!hero.dead){ hero.hp=hero.max; log('勝利の雄叫びと共に、傷が癒えた。','sys'); }
+    sfx.level(); ringFx(0.72,0.62,'#ffd166');
   }else{
     S.kills++;
     if(S.kills>=KILL_NEED){
