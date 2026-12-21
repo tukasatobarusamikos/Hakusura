@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.4</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.5</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v6.4</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.5</span></div>
   </div>
 
   <div id="main">
@@ -598,7 +598,7 @@ function xpNeed(){ return Math.floor(30*Math.pow(1.2,S.level-1)); }
 function goldPerKill(){ return Math.max(1,Math.ceil(1*Math.pow(1.18,S.floor-1)*goldM()/8)); }
 function maxHp(){ return Math.floor((60+eqSum('hp'))*(1+0.06*(S.up.vit||0))*(1+0.08*(S.sk.hp||0))); }
 function heroDef(){ return Math.floor((eqSum('def')+Math.floor(S.level/2))*(1+0.08*(S.up.def||0))); }
-function mobAtk(f,g,isBoss){ if(f>50) f=50+(f-50)*0.15; let d=Math.max(1,5*Math.pow(1.235,f-1)*g*(1+0.04*S.kills));
+function mobAtk(f,g,isBoss){ if(f>50) f=50+(f-50)*0.5; let d=Math.max(1,5*Math.pow(1.235,f-1)*g*(1+0.04*S.kills));
   const si=stageIdx(f);
   if(si===4) d*=2;                                   // ステージ5=2倍
   else if(si===5) d*=(isBoss?1000:10000);            // ステージ6=ボス1000倍/雑魚1万倍(ユーザー指定)
@@ -1235,8 +1235,6 @@ function tickCombat(dt){
       for(const [k] of SLOTS){ const eq=S.equip[k]; if(eq&&eq.el){ if(EL_ADV[mob.el]===eq.el) eCnt++; else if(EL_ADV[eq.el]===mob.el) eCnt--; } }
       const dMul=eCnt>0?0.8:(eCnt<0?1.2:1);
       d=Math.max(1,Math.round(d*dMul*(1-dmgCut())));
-      const dCap=Math.max(1,Math.round(hero.max*(mob.boss?0.5:0.3))); // 一撃死禁止（v6.4）
-      if(d>dCap){ d=dCap; fx.push({k:'t',str:'guard!',col:'#8a92a8',x:0.24,y:0.30,v:0.05,life:1}); }
       hero.hp-=d; hero.hurt=1;
       sfx.hurt(); shake=Math.max(shake,6);
       fx.push({k:'t',str:'-'+fmt(d),crit:false,x:0.24,y:0.34,v:0.06,life:1});
