@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.5</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.6</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v6.5</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.6</span></div>
   </div>
 
   <div id="main">
@@ -745,7 +745,8 @@ function dropItem(forced){
 }
 function bagMax(){ return Math.min(BAG_MAX,BAG_BASE+(S.bagCap||0)*BAG_STEP); }
 function bagUpCost(){ return Math.ceil(500*Math.pow(1.5,(S.bagCap||0)+1)); }
-function alchCost(){ return Math.ceil(1500*Math.pow(1.3,S.alchN||0)); }
+function alchCost(){ return Math.ceil(30000*Math.pow(1.15,S.alchN||0)); }
+function alchCostAt(n){ return Math.ceil(30000*Math.pow(1.15,n)); }
 function potBuyCost(){ return Math.ceil(600*Math.pow(1.4,S.potBuyN||0)); }
 function sellValue(it){ S.gold+=it.value; S.totalGold+=it.value; gainGps(it.value); }
 /* ---- shop: rotating random equipment stock ---- */
@@ -2522,7 +2523,8 @@ function renderTab(){
     let h='<div class="secTitle">武器屋の行商</div>'
       +'<button id="rerollBtn" class="buyBtn skBuy" style="width:100%;padding:12px;margin-bottom:8px">🔄 品揃えをリセット（<span id="rerollCost">'+fmt(rc)+' G</span>）</button>'
       +'<p style="font-size:10px;color:var(--ink-faint);margin-bottom:8px">品物は <b id="shopTimer" style="color:var(--gold)">'+Math.max(0,Math.ceil((shopT-Date.now())/60000))+'</b> 分ごとに入れ替わる（リセット料金は元に戻る）</p>'+''+
-      '<div class="bulkBtns" style="margin-bottom:8px"><button id="alchBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">⚗️ 錬金 '+fmt(alchCost())+'G → 熟練度 +5</button><button id="potBuyBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">🧪 回復薬 +1（'+fmt(potBuyCost())+'G）</button></div>'
+      '<div class="bulkBtns" style="margin-bottom:8px"><button id="alchBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">⚗️ 錬金 '+fmt(alchCost())+'G → 熟練度 +100</button><button id="potBuyBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">🧪 回復薬 +1（'+fmt(potBuyCost())+'G）</button></div>'+''+
+      '<button id="alchMaxBtn" type="button" class="buyBtn skBuy" style="width:100%;padding:10px;margin-bottom:8px">🔁 所持金の限界まで錬金（熟練度 +<span id="alchMaxGain">0</span> / 約 <span id="alchMaxCost">0</span> G）</button>'
       +'<div class="shopRows" id="shopRows"></div>';
     tabContent.innerHTML=h;
     const rb=document.getElementById('rerollBtn');
@@ -2545,9 +2547,23 @@ function renderTab(){
     if(ab) ab.addEventListener('click',()=>{
       const c=alchCost();
       if(S.gold<c){ log('ゴールドが足りない（'+fmt(c)+'G 必要）','warn'); return; }
-      S.gold-=c; S.alchN=(S.alchN||0)+1; S.mastery=(S.mastery||0)+5; S.totalMastery=(S.totalMastery||0)+5;
-      log('錬金成功！ 熟練度を5精製した（-'+fmt(c)+'G / 次は '+fmt(alchCost())+'G）','gold'); sfx.coin(); hud(); save(); renderTab();
+      S.gold-=c; S.alchN=(S.alchN||0)+1; S.mastery=(S.mastery||0)+100; S.totalMastery=(S.totalMastery||0)+100;
+      log('錬金成功！ 熟練度を100精製した（-'+fmt(c)+'G / 次は '+fmt(alchCost())+'G）','gold'); sfx.coin(); hud(); save(); renderTab();
     });
+    const amb=document.getElementById('alchMaxBtn');
+    if(amb){
+      const calcMax=()=>{ let g=S.gold,n=0,gain=0; while(n<5000){ const c=alchCostAt(n+(S.alchN||0)); if(g<c) break; g-=c; n++; gain+=100; } return {n,gain,left:g}; };
+      const cm=calcMax();
+      const gl=document.getElementById('alchMaxGain'); if(gl) gl.textContent=fmt(cm.gain);
+      const cl=document.getElementById('alchMaxCost'); if(cl) cl.textContent=fmt(S.gold-cm.left);
+      amb.disabled=cm.n===0;
+      amb.addEventListener('click',()=>{
+        const r=calcMax();
+        if(r.n===0){ log('錬金するゴールドが足りない（'+fmt(alchCost())+'G 必要）','warn'); return; }
+        S.gold-=S.gold-r.left; S.alchN=(S.alchN||0)+r.n; S.mastery=(S.mastery||0)+r.gain; S.totalMastery=(S.totalMastery||0)+r.gain;
+        log('一括錬金！ '+r.n+'回施行で熟練度 +'+fmt(r.gain)+'（残り '+fmt(S.gold)+'G）','gold'); sfx.coin(); hud(); save(); renderTab();
+      });
+    }
     const pb=document.getElementById('potBuyBtn');
     if(pb) pb.addEventListener('click',()=>{
       if(S.potions>=99){ log('回復薬が既に満杯だ（99個）','sys'); return; }
