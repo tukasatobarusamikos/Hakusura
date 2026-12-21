@@ -2587,7 +2587,7 @@ function renderTab(){
       +'<p style="font-size:12px;color:var(--ink-dim)">ボス討伐で手に入る<b style="color:#ffd166">転生の魂</b>を <b>1つ</b>消費して、<b>強化レベルとスキルを全てリセット</b>する。<br>強化に使った熟練度と振り分けたSPは<b style="color:#9fe1ff">全て還元</b>される。装備・ゴールド・階層・レベルはそのまま。</p>'
       +'<div class="secTitle">転生の魂</div><div class="bigNum" style="color:#ffd166">'+(S.souls||0)+' 個</div>'
       +'<div class="secTitle">転生で還元されるもの</div>'
-      +<div style="font-size:13px;line-height:2;margin:4px 0 10px">熟練度： <b style="color:#9fe1ff">+'+fmt(mRef)+' ✦</b>（未使用の熟練度 '+fmt(S.mastery||0)+' ✦ はそのまま保持）<br>スキルポイント： <b style="color:#9fe1ff">+'+fmt(spRef)+' SP</b></div>
+      +'<div style="font-size:13px;line-height:2;margin:4px 0 10px">熟練度： <b style="color:#9fe1ff">+'+fmt(mRef)+' ✦</b>（未使用の熟練度 '+fmt(S.mastery||0)+' ✦ はそのまま保持）<br>スキルポイント： <b style="color:#9fe1ff">+'+fmt(spRef)+' SP</b></div>'
       +'<div class="secTitle">転生回数</div><div class="bigNum">'+S.rebirths+' 回</div>'
       +'<button class="rebirthBtn" id="rebirthBtn" '+(can?'':'disabled')+'>'+(can?'転生する（-魂 1）':'転生の魂がない（ボス討伐で入手）')+'</button>';
     const rb=$('#rebirthBtn');
