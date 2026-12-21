@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.6</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.7</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v6.6</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.7</span></div>
   </div>
 
   <div id="main">
@@ -1476,6 +1476,7 @@ function buyMain(){
   sfx.level(); renderTab(); save();
 }
 function skTotal(){ let t=0; for(const k in S.sk) t+=S.sk[k]||0; return t; }
+function spSpentTotal(){ let t=0; for(const n of SKS){ const lv=S.sk[n.id]||0; if(lv>0) t+=n.base*lv; } const gl=S.sk.goushin||0; for(let i=0;i<gl;i++) t+=mainCost(i); return t; } // 転生還元用: 実際に消費したSPの合計（v6.7）
 
 /* ================= canvas ================= */
 const cv=$('#cv'), ctx=cv.getContext('2d');
@@ -2580,13 +2581,13 @@ function renderTab(){
     }
     const can=(S.souls||0)>=1;
     const mRef=UPS.reduce((a,u)=>a+(Math.pow(2,S.up[u.id]||0)-1),0);
-    const spRef=Object.values(S.sk).reduce((a,b)=>a+(b||0),0);
+    const spRef=spSpentTotal();
     tabContent.innerHTML=
       '<div class="secTitle">転生とは</div>'
       +'<p style="font-size:12px;color:var(--ink-dim)">ボス討伐で手に入る<b style="color:#ffd166">転生の魂</b>を <b>1つ</b>消費して、<b>強化レベルとスキルを全てリセット</b>する。<br>強化に使った熟練度と振り分けたSPは<b style="color:#9fe1ff">全て還元</b>される。装備・ゴールド・階層・レベルはそのまま。</p>'
       +'<div class="secTitle">転生の魂</div><div class="bigNum" style="color:#ffd166">'+(S.souls||0)+' 個</div>'
       +'<div class="secTitle">転生で還元されるもの</div>'
-      +'<div style="font-size:13px;line-height:2;margin:4px 0 10px">熟練度： <b style="color:#9fe1ff">+'+fmt(mRef)+' ✦</b><br>スキルポイント： <b style="color:#9fe1ff">+'+fmt(spRef)+' SP</b></div>'
+      +<div style="font-size:13px;line-height:2;margin:4px 0 10px">熟練度： <b style="color:#9fe1ff">+'+fmt(mRef)+' ✦</b>（未使用の熟練度 '+fmt(S.mastery||0)+' ✦ はそのまま保持）<br>スキルポイント： <b style="color:#9fe1ff">+'+fmt(spRef)+' SP</b></div>
       +'<div class="secTitle">転生回数</div><div class="bigNum">'+S.rebirths+' 回</div>'
       +'<button class="rebirthBtn" id="rebirthBtn" '+(can?'':'disabled')+'>'+(can?'転生する（-魂 1）':'転生の魂がない（ボス討伐で入手）')+'</button>';
     const rb=$('#rebirthBtn');
@@ -2670,7 +2671,7 @@ function askRebirth(){
     ()=>{
     S.souls--; S.rebirths++;
     const mRefund=UPS.reduce((a,u)=>a+(Math.pow(2,S.up[u.id]||0)-1),0);
-    const spRefund=Object.values(S.sk).reduce((a,b)=>a+(b||0),0);
+    const spRefund=spSpentTotal();
     if(mRefund>0){ S.mastery+=mRefund; S.totalMastery+=mRefund; }
     for(const k in S.up) S.up[k]=0;
     S.sk={atk:0,hp:0,spd:0,crit:0,critd:0,gold:0,heal:0,combo:0,fire:0,execute:0,goushin:0};
