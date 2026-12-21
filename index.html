@@ -404,7 +404,7 @@ body{
           <button id="sndSe" type="button">効果音 ON</button>
         </div>
       </div>
-      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.1</span>
+      <span id="verTag" style="font-size:11px;color:#ffd166;font-weight:700;align-self:center;margin-left:6px;font-family:var(--font-pixel)">v6.2</span>
     </div>
   </header>
   <div id="mobileBar">
@@ -412,7 +412,7 @@ body{
     <div class="mbItem"><span>💰</span><b id="mbGold">0</b></div>
     <div class="mbItem"><span>✦</span><b id="mbMast" style="color:#9fe1ff">0</b></div>
     <div id="sndMenuWrapM"><button id="mbSnd" type="button">🔊</button><div id="sndMenuM"><button id="mbBgm" type="button">BGM ON</button><button id="mbSe2" type="button">効果音 ON</button></div></div>
-    <div class="mbItem" style="opacity:.75"><span>v6.1</span></div>
+    <div class="mbItem" style="opacity:.75"><span>v6.2</span></div>
   </div>
 
   <div id="main">
@@ -598,7 +598,7 @@ function xpNeed(){ return Math.floor(30*Math.pow(1.2,S.level-1)); }
 function goldPerKill(){ return Math.max(1,Math.ceil(1*Math.pow(1.18,S.floor-1)*goldM()/8)); }
 function maxHp(){ return Math.floor((60+eqSum('hp'))*(1+0.06*(S.up.vit||0))*(1+0.08*(S.sk.hp||0))); }
 function heroDef(){ return Math.floor((eqSum('def')+Math.floor(S.level/2))*(1+0.08*(S.up.def||0))); }
-function mobAtk(f,g,isBoss){ if(f>50) f=50+(f-50)*0.01; let d=Math.max(1,5*Math.pow(1.235,f-1)*g*(1+0.04*S.kills));
+function mobAtk(f,g,isBoss){ if(f>50) f=50+(f-50)*0.5; let d=Math.max(1,5*Math.pow(1.235,f-1)*g*(1+0.04*S.kills));
   const si=stageIdx(f);
   if(si===4) d*=2;                                   // ステージ5=2倍
   else if(si===5) d*=(isBoss?1000:10000);            // ステージ6=ボス1000倍/雑魚1万倍(ユーザー指定)
@@ -606,7 +606,7 @@ function mobAtk(f,g,isBoss){ if(f>50) f=50+(f-50)*0.01; let d=Math.max(1,5*Math.
 // ステージ別 HP倍率（雑魚 / ボス）
 const MOB_HPM=[3,10,20,30,50,19800], BOSS_HPM=[100,200,300,400,600,374200]; // ステージ6のみユーザー指定で更に100倍
 function stageIdx(f){ return clamp(Math.floor((f-1)/10),0,5); }
-function dmgCut(){ const atk=mobAtk(S.floor,1.0); return clamp(heroDef()*0.6/atk,0,0.6); }
+function dmgCut(){ const atk=mobAtk(S.floor,1.0); return clamp(heroDef()*0.55/atk,0,0.55); }
 
 /* ================= items ================= */
 const SLOTS=[['weapon','武器'],['armor','防具'],['ring','指輪'],['amulet','護符']];
@@ -745,6 +745,8 @@ function dropItem(forced){
 }
 function bagMax(){ return Math.min(BAG_MAX,BAG_BASE+(S.bagCap||0)*BAG_STEP); }
 function bagUpCost(){ return Math.ceil(500*Math.pow(1.5,(S.bagCap||0)+1)); }
+function alchCost(){ return Math.ceil(1500*Math.pow(1.3,S.alchN||0)); }
+function potBuyCost(){ return Math.ceil(600*Math.pow(1.4,S.potBuyN||0)); }
 function sellValue(it){ S.gold+=it.value; S.totalGold+=it.value; gainGps(it.value); }
 /* ---- shop: rotating random equipment stock ---- */
 let shopStock=[], shopT=0;
@@ -1193,7 +1195,7 @@ function tickCombat(dt){
     hero.deadT-=dt;
     if(hero.deadT<=0){ hero.dead=false; hero.hp=hero.max; log('冒険者は立ち上がった。狩りを再開する。','sys'); }
   }else{
-    hero.hp=Math.min(hero.max,hero.hp+(hero.max*0.012+2)*dt*healM());
+    hero.hp=Math.min(hero.max,hero.hp+(hero.max*0.006+2)*dt*healM());
   }
   potCd=Math.max(0,potCd-dt);
   // auto potion
@@ -2519,7 +2521,8 @@ function renderTab(){
     const rc=rerollCost();
     let h='<div class="secTitle">武器屋の行商</div>'
       +'<button id="rerollBtn" class="buyBtn skBuy" style="width:100%;padding:12px;margin-bottom:8px">🔄 品揃えをリセット（<span id="rerollCost">'+fmt(rc)+' G</span>）</button>'
-      +'<p style="font-size:10px;color:var(--ink-faint);margin-bottom:8px">品物は <b id="shopTimer" style="color:var(--gold)">'+Math.max(0,Math.ceil((shopT-Date.now())/60000))+'</b> 分ごとに入れ替わる（リセット料金は元に戻る）</p>'
+      +'<p style="font-size:10px;color:var(--ink-faint);margin-bottom:8px">品物は <b id="shopTimer" style="color:var(--gold)">'+Math.max(0,Math.ceil((shopT-Date.now())/60000))+'</b> 分ごとに入れ替わる（リセット料金は元に戻る）</p>'+''+
+      '<div class="bulkBtns" style="margin-bottom:8px"><button id="alchBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">⚗️ 錬金 '+fmt(alchCost())+'G → 熟練度 +5</button><button id="potBuyBtn" type="button" class="buyBtn skBuy" style="flex:1;padding:10px">🧪 回復薬 +1（'+fmt(potBuyCost())+'G）</button></div>'
       +'<div class="shopRows" id="shopRows"></div>';
     tabContent.innerHTML=h;
     const rb=document.getElementById('rerollBtn');
@@ -2538,6 +2541,21 @@ function renderTab(){
       log('行商の品揃えを入れ替えた（-'+fmt(rc)+'G / 次は '+fmt(newRc)+'G）','gold'); sfx.coin();
     });
     renderShop();
+    const ab=document.getElementById('alchBtn');
+    if(ab) ab.addEventListener('click',()=>{
+      const c=alchCost();
+      if(S.gold<c){ log('ゴールドが足りない（'+fmt(c)+'G 必要）','warn'); return; }
+      S.gold-=c; S.alchN=(S.alchN||0)+1; S.mastery=(S.mastery||0)+5; S.totalMastery=(S.totalMastery||0)+5;
+      log('錬金成功！ 熟練度を5精製した（-'+fmt(c)+'G / 次は '+fmt(alchCost())+'G）','gold'); sfx.coin(); hud(); save(); renderTab();
+    });
+    const pb=document.getElementById('potBuyBtn');
+    if(pb) pb.addEventListener('click',()=>{
+      if(S.potions>=99){ log('回復薬が既に満杯だ（99個）','sys'); return; }
+      const c=potBuyCost();
+      if(S.gold<c){ log('ゴールドが足りない（'+fmt(c)+'G 必要）','warn'); return; }
+      S.gold-=c; S.potBuyN=(S.potBuyN||0)+1; S.potions++;
+      log('回復薬を購入した（所持 '+S.potions+' 個 / 次は '+fmt(potBuyCost())+'G）','drop'); sfx.coin(); hud(); save(); renderTab();
+    });
     shopRowsTimer=true;
   }else if(curTab==='rebirth'){
     if(!S.rebirthUnlocked){
